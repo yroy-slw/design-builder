@@ -92,6 +92,7 @@ const COMPONENTS = {
   progressBar:     '478998167f29284105ea550c55fcb5e3a9e73131',
   captcha:         '17a7c519337ef9436d6574104a21c8837bd1e76d',
   quote:           'f4fd738f5fc8cc17a37a5d602ba8c096dd34972e',
+  separator:       'c9ec0abac08cec8f17c3c678eff4b07f101341cf',
   upload:          '1977dad7eb112120052eb98e75a3474845b7688f',
   stepper: {
     steps3: '87ba38883d7da035e47c167ece1b0fd1255d123e',
@@ -162,6 +163,53 @@ function applyConfig(comps: ConfigComponents): void {
   COMPONENTS.stepper.steps3       = find('GE_Stepper',            { Device: 'Desktop', 'Orientation': 'FullVertical (recommandé)', 'Number of steps': '3' },                                                         COMPONENTS.stepper.steps3);
   COMPONENTS.button.filled        = find('MD_Filled Button',      { 'User interaction': 'None', 'Component state': 'Enabled', Size: 'Small (Default)', Display: 'Round' },                                          COMPONENTS.button.filled);
   COMPONENTS.button.text          = find('MD_Text Button',        { 'User interaction': 'None', 'Component state': 'Enabled' },                                                                                      COMPONENTS.button.text);
+}
+
+// Maps slug names (used in ui.html) to live COMPONENTS keys.
+// Built at call time so it always reads the post-applyConfig values.
+function resolveKey(slug: string): string | null {
+  const map: Record<string, string> = {
+    accordion:         COMPONENTS.accordion,
+    dataDisplay:       COMPONENTS.dataDisplay,
+    stackedCard:       COMPONENTS.stackedCard,
+    stackedCardInfo:   COMPONENTS.stackedCardInfo,
+    separator:         COMPONENTS.separator,
+    carousel:          COMPONENTS.carousel,
+    quote:             COMPONENTS.quote,
+    'stepper.steps3':  COMPONENTS.stepper.steps3,
+    'stepper.steps6':  COMPONENTS.stepper.steps6,
+    searchinput:       COMPONENTS.searchinput,
+    filtersPanel:      COMPONENTS.filtersPanel,
+    ensembleFiltres:   COMPONENTS.ensembleFiltres,
+    select:            COMPONENTS.select,
+    checkbox:          COMPONENTS.checkbox,
+    radio:             COMPONENTS.radio,
+    textfield:         COMPONENTS.textfield,
+    datepicker:        COMPONENTS.datepicker,
+    captcha:           COMPONENTS.captcha,
+    upload:            COMPONENTS.upload,
+    breadcrumb:        COMPONENTS.breadcrumb,
+    navDrawer:         COMPONENTS.navDrawer,
+    treeView:          COMPONENTS.treeView,
+    tabs:              COMPONENTS.tabs,
+    h1:                COMPONENTS.typescale.h1_desktop,
+    h2:                COMPONENTS.typescale.h2_desktop,
+    h3:                COMPONENTS.typescale.h3_desktop,
+    h4:                COMPONENTS.typescale.h4_desktop,
+    h5:                COMPONENTS.typescale.h5_desktop,
+    'button.filled':   COMPONENTS.button.filled,
+    'button.outlined': COMPONENTS.button.outlined,
+    'button.text':     COMPONENTS.button.text,
+    dropdown:          COMPONENTS.dropdown,
+    link:              COMPONENTS.link,
+    switch:            COMPONENTS.switch,
+    chip:              COMPONENTS.chip,
+    tooltip:           COMPONENTS.tooltip,
+    richTooltip:       COMPONENTS.richTooltip,
+    snackbar:          COMPONENTS.snackbar,
+    progressBar:       COMPONENTS.progressBar,
+  };
+  return map[slug] || null;
 }
 
 // ── OUVRIR LE PLUGIN ─────────────────────────────────────
@@ -634,7 +682,7 @@ async function handleGenerateTemplate(
 /**
  * Insère un bloc dans la frame sélectionnée.
  */
-async function handleInsertBloc(key: string): Promise<void> {
+async function handleInsertBloc(slug: string): Promise<void> {
   const sel = figma.currentPage.selection;
   if (sel.length === 0 || sel[0].type !== 'FRAME') {
     figma.notify('Sélectionnez une frame cible sur le canvas', { error: true });
@@ -642,6 +690,7 @@ async function handleInsertBloc(key: string): Promise<void> {
     return;
   }
   const target = sel[0] as FrameNode;
+  const key = resolveKey(slug) || slug;
   const comp = await figma.importComponentByKeyAsync(key);
   const inst = comp.createInstance();
   target.appendChild(inst);
